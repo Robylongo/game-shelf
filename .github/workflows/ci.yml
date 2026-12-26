@@ -1,0 +1,42 @@
+name: GameShelf CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gameshelf-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test GameShelf
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build and run interaction tests
+        run: npm test
+      - name: Check that GitHub Pages files are current
+        run: |
+          if [ -n "$(git status --porcelain --untracked-files=all -- docs)" ]; then
+            git status --short -- docs
+            echo "::error::Run npm run build and commit the updated docs directory."
+            exit 1
+          fi
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Test theme colors in the production build
+        run: npm run test:browser
