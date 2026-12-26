@@ -6,6 +6,7 @@ import {
   createIcons,
   Gamepad2,
   LibraryBig,
+  ChartPie,
   Folder,
   Plus,
   Search,
@@ -29,9 +30,12 @@ import {
   FolderPlus,
   ArrowUpDown,
 } from "lucide";
+import "./stats.css";
+import { statistics } from "./stats.js";
 const icons = {
   Gamepad2,
   LibraryBig,
+  ChartPie,
   Folder,
   Plus,
   Search,
@@ -174,7 +178,7 @@ function render() {
         "</small>",
       group === i ? "active" : "",
     );
-  app.innerHTML = `<aside><strong><b>${icon("gamepad-2")}</b>GameShelf</strong><nav><label>Library</label>${nav(data, -1)}<label>Collections ${btn("new", icon("plus"), "bare", "New collection")}</label>${data.collections.map(nav).join("")}${btn("new", icon("plus") + "New collection", "new")}</nav>${btn("settings", icon("settings-2") + "Settings", "settings")}</aside>
+  app.innerHTML = `<aside><strong><b>${icon("gamepad-2")}</b>GameShelf</strong><nav><label>Library</label>${nav(data, -1)}${btn("statistics", icon("chart-pie") + "Statistics")}<label>Collections ${btn("new", icon("plus"), "bare", "New collection")}</label>${data.collections.map(nav).join("")}${btn("new", icon("plus") + "New collection", "new")}</nav>${btn("settings", icon("settings-2") + "Settings", "settings")}</aside>
 <main><header>${btn("menu", icon("menu"), "mobile", "Open library")}<div class="search">${icon("search")}<input id="query" placeholder="Search for a game…" aria-label="Search game catalog" autocomplete="off"><kbd>/</kbd><section hidden></section></div>${btn("add", icon("plus") + " Add game", "primary")}</header>
 <article><div class="row"><h1>${esc(a.name || "My backlog")}</h1>${group >= 0 ? btn("edit", icon("ellipsis"), "", "Manage collection") : ""}</div>
 <p class="stats">${games.length} game${games.length === 1 ? "" : "s"} <em>·</em> ${icon("clock-3")} ${Math.round(hours).toLocaleString()}h of main story${games.some((g) => !g.main) ? " (known times)" : ""}</p>
@@ -542,6 +546,9 @@ document.addEventListener("click", (e) => {
       }
       break;
     }
+    case "statistics":
+      show("Library statistics", statistics(data, game, esc));
+      break;
     case "settings":
       show(
         "Settings",
