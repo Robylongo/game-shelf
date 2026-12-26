@@ -7,7 +7,8 @@
     "test": "node --test",
     "dev": "vite",
     "build": "vite build --base=./ --outDir docs",
-    "pretest": "npm run build"
+    "pretest": "npm run build",
+    "test:browser": "playwright test"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +20,7 @@
     "lucide": "^1.96.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "vite": "^8.4.6"

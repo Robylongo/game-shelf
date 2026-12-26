@@ -3,6 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // Apply the saved preference before the first paint.
+      const preference = localStorage.getItem("game-shelf-theme");
+      if (preference === "light" || preference === "dark") {
+        document.documentElement.dataset.theme = preference;
+      }
+    </script>
     <title>GameShelf · My backlog</title>
   </head>
   <body>

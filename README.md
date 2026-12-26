@@ -65,3 +65,11 @@ After review, ask T3 to merge and verify the published sort. For a regression, a
 Selected games include Steam metadata, cover art loaded from Steam, Metacritic scores and publisher-selected critic ratings from Steam store pages. Eight starter titles have direct IGN videos and short editorial pros and cons. Other review links explicitly open searches or external reviews. These notes are editorial impressions, not automated analysis of player reviews. The catalog does not refresh automatically. Manual entries are title-only.
 
 Edit source files and run `npm test` to regenerate docs before publishing. Keep game IDs stable so saved libraries continue to work. Game art and names belong to their respective owners.
+
+## Continuous integration
+
+[GameShelf CI](.github/workflows/ci.yml) runs on pull requests targeting main and pushes to main. Each run uses a fresh Linux environment to install locked dependencies, build the site, exercise library interactions and check that the committed Pages files match the build. Playwright then opens the production build in Chromium and checks the rendered theme colors. This catches problems that a simulated browser can miss.
+
+To reproduce locally, run `npm ci`, then `npm test`. Install the test browser once with `npx playwright install chromium` and run `npm run test:browser`. If you already have Chrome installed, you can use `PLAYWRIGHT_CHANNEL=chrome npm run test:browser` on macOS or Linux instead.
+
+In the PR's **Checks** tab, expand the first failed step to see its output. If the Pages files are stale, rebuild and include the updated docs directory in your next commit. Pushing to the PR branch starts a new run. CI only checks the changes. GitHub Pages publishes separately from main.
