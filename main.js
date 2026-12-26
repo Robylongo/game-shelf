@@ -1,5 +1,6 @@
 import "@fontsource-variable/manrope";
 import "./style.css";
+import "./status.css";
 import Fuse from "fuse.js";
 import {
   createIcons,
@@ -81,6 +82,16 @@ let group = -1,
   sort = 0,
   list = false,
   timer;
+const statuses = ["backlog", "playing", "completed", "dropped"];
+const statusLabel = (value) => value[0].toUpperCase() + value.slice(1);
+function statusOf(id) {
+  const value = data.statuses?.[id];
+  return statuses.includes(value) ? value : "backlog";
+}
+function badge(id) {
+  const value = statusOf(id);
+  return `<span class="status-badge ${value}">${statusLabel(value)}</span>`;
+}
 const active = () => data.collections[group] || data;
 const game = (id) => byId.get(id) || data.custom.find((g) => g.id === id);
 const esc = (s) =>
@@ -168,10 +179,10 @@ function render() {
 <article><div class="row"><h1>${esc(a.name || "My backlog")}</h1>${group >= 0 ? btn("edit", icon("ellipsis"), "", "Manage collection") : ""}</div>
 <p class="stats">${games.length} game${games.length === 1 ? "" : "s"} <em>·</em> ${icon("clock-3")} ${Math.round(hours).toLocaleString()}h of main story${games.some((g) => !g.main) ? " (known times)" : ""}</p>
 <div class="tools">${selected ? btn("cancel", "Cancel") + btn("assign", icon("folder-plus") + " Collect") + btn("remove", icon("trash-2") + " Remove (" + selected.size + ")", "danger") : `<div class="sort">${icon("arrow-down-wide-narrow")}<select aria-label="Sort games">${sorts.map((s, i) => "<option " + (i === sort ? "selected" : "") + ">" + s + "</option>").join("")}</select>${icon("chevron-down")}</div><div class="space"></div>${btn("select", icon("square-check") + " Select")}<div class="toggle">${btn("grid", icon("layout-grid"), list ? "" : "on", "Grid view")}${btn("list", icon("list"), list ? "on" : "", "List view")}</div>`}</div>
-<div class="games ${list ? "list" : ""}">${games.map((g) => btn("game:" + g.id, cover(g) + (selected ? '<b class="box">' + (selected.has(g.id) ? icon("check") : "") + "</b>" : "") + `<div class="info"><h3>${esc(g.name)}</h3><div class="meta">${g.score ? '<b title="Metacritic score">' + g.score + "</b>" : ""}${g.date?.slice(0, 4) || "—"} <em>·</em> ${icon("clock-3")}${time(g.main)}</div></div>`, "card " + (selected?.has(g.id) ? "chosen" : ""))).join("")}</div>
+<div class="games ${list ? "list" : ""}">${games.map((g) => btn("game:" + g.id, cover(g) + (selected ? '<b class="box">' + (selected.has(g.id) ? icon("check") : "") + "</b>" : "") + `<div class="info"><h3>${esc(g.name)}</h3><div class="meta">${g.score ? '<b title="Metacritic score">' + g.score + "</b>" : ""}${g.date?.slice(0, 4) || "—"} <em>·</em> ${icon("clock-3")}${time(g.main)}</div>${badge(g.id)}</div>`, "card " + (selected?.has(g.id) ? "chosen" : ""))).join("")}</div>
 ${!games.length ? "<center><h2>Your shelf is empty</h2>" + btn("add", "Find a game", "primary") + "</center>" : ""}
 ${data.demo ? "<footer>Includes sample games. " + btn("reset", "Start fresh", "bare") + "</footer>" : ""}</article></main>`;
-  $("select")?.addEventListener("change", (e) => {
+  $(".sort select")?.addEventListener("change", (e) => {
     sort = e.target.selectedIndex;
     render();
   });
@@ -275,6 +286,7 @@ function detail(id) {
   show(
     g.name,
     `<p>${esc(g.genre || "Custom game")} · ${esc(g.date || "Release unknown")}</p><div class="detail">${cover(g)}<div><label>Main story</label>${time(g.main)}<label>100% completion</label>${time(g.full)}<label>Metacritic</label>${g.score ? g.score + "/100" : "—"}</div></div>
+${owned ? `<label class="status-field">Status<select id="game-status">${statuses.map((value) => `<option value="${value}" ${value === statusOf(id) ? "selected" : ""}>${statusLabel(value)}</option>`).join("")}</select></label>` : ""}
 ${id > 0 ? link("https://howlongtobeat.com/game/" + id, "HowLongToBeat estimates") : ""}
 <h3>Reviews</h3>${(g.reviews || []).map((r) => "<p>" + esc(r) + "</p>").join("")}${notes[i] ? "<p><strong>Pro</strong> " + notes[i][0] + "</p><p><strong>Con</strong> " + notes[i][1] + "</p>" : ""}
 ${g.steam ? link("https://store.steampowered.com/app/" + g.steam + "/#app_reviews_hash", "Steam player reviews") : ""}
@@ -283,6 +295,13 @@ ${videos[i] ? link("https://www.youtube.com/watch?v=" + videos[i], "Watch IGN re
 ${link("https://www.youtube.com/results?search_query=" + q + "+ACG+review", "Search YouTube for ACG reviews")}
 <div class="actions">${!active().games.includes(id) ? btn("insert:" + id, group < 0 ? "Add to backlog" : "Add to collection", "primary") : ""}${owned ? btn("organize:" + id, "Collections") + btn("delete:" + id, "Remove", "danger") : ""}</div>`,
   );
+  if (owned) {
+    $("#game-status").onchange = (event) => {
+      (data.statuses ??= {})[id] = event.target.value;
+      localStorage.setItem(key, JSON.stringify(data));
+      render();
+    };
+  }
 }
 function insert(id) {
   for (const c of new Set([data, active()]))
@@ -347,6 +366,7 @@ function remove(items) {
   modal.querySelector("[data-action=confirm]").onclick = () => {
     for (const c of group < 0 ? [data, ...data.collections] : [active()])
       c.games = c.games.filter((id) => !items.includes(id));
+    if (group < 0) for (const id of items) delete data.statuses?.[id];
     save("Removed selection");
   };
 }
@@ -371,6 +391,20 @@ function restore(raw) {
   const valid = new Set([...byId.keys(), ...clean.custom.map((g) => g.id)]);
   if (!d.games.every((id) => valid.has(id))) throw Error();
   clean.games = [...new Set(d.games)];
+  if (d.statuses !== undefined) {
+    if (
+      !d.statuses ||
+      typeof d.statuses !== "object" ||
+      Array.isArray(d.statuses)
+    )
+      throw Error();
+    const members = new Set(clean.games.map(String));
+    clean.statuses = {};
+    for (const [id, value] of Object.entries(d.statuses)) {
+      if (!members.has(id) || !statuses.includes(value)) throw Error();
+      clean.statuses[id] = value;
+    }
+  }
   for (const c of d.collections) {
     if (
       typeof c.name !== "string" ||
@@ -489,6 +523,7 @@ document.addEventListener("click", (e) => {
             !["Winter games", "Indie gems", "Weekend picks"].includes(c.name),
         );
         group = -1;
+        for (const id of ids) delete data.statuses?.[id];
         data.demo = false;
         save("Samples cleared");
       }

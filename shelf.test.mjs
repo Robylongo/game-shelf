@@ -116,3 +116,80 @@ test("settings switch themes, restore on reload and preserve the library", () =>
   click("close");
   assert.ok(document.querySelector(".card.chosen"));
 });
+
+const find = (selector) => document.querySelector(selector);
+const action = (name) => find(`[data-action="${name}"]`).click();
+const stored = () => JSON.parse(localStorage.getItem("game-shelf-v1"));
+function changeStatus(value) {
+  const select = find("#game-status");
+  select.value = value;
+  select.dispatchEvent(new window.Event("change"));
+}
+
+test("statuses follow games across views and collections until library removal", () => {
+  action("nav:0");
+  const id = find(".card").dataset.action.split(":")[1];
+  find(".card").click();
+  assert.equal(find("#game-status").value, "backlog");
+  for (const label of ["Playing", "Completed", "Backlog", "Dropped"]) {
+    changeStatus(label.toLowerCase());
+    assert.equal(find(".status-badge").textContent, label);
+    assert.equal(stored().statuses[id], label.toLowerCase());
+  }
+  action("delete:" + id);
+  action("confirm");
+  action("nav:-1");
+  action("list");
+  assert.equal(find(".list .status-badge").textContent, "Dropped");
+  find(".card").click();
+  assert.equal(find("#game-status").value, "dropped");
+  action("close");
+  action("select");
+  find(".card").click();
+  action("remove");
+  action("confirm");
+  assert.equal(stored().statuses[id], undefined);
+});
+
+test("restore accepts legacy and custom games, rejects invalid statuses and clears samples", async () => {
+  globalThis.confirm = () => true;
+  let errors = 0;
+  globalThis.alert = () => errors++;
+  async function restore(data) {
+    action("settings");
+    action("import");
+    const input = find("input[type=file]");
+    Object.defineProperty(input, "files", {
+      value: [{ text: async () => JSON.stringify(data) }],
+    });
+    await input.onchange();
+  }
+  find(".card").click();
+  changeStatus("playing");
+  action("close");
+  const backup = stored();
+  const custom = { id: -1700000000000, name: "Custom" };
+  backup.custom.push(custom);
+  backup.games.push(custom.id);
+  backup.statuses[custom.id] = "completed";
+  await restore(backup);
+  assert.equal(find(".status-badge").textContent, "Playing");
+  action("reset");
+  assert.deepEqual(stored().statuses, { [custom.id]: "completed" });
+  assert.equal(find(".status-badge").textContent, "Completed");
+  const previous = stored();
+  for (const statuses of [
+    null,
+    [],
+    { [custom.id]: "unknown" },
+    { 0: "playing" },
+  ]) {
+    await restore({ ...backup, statuses });
+    assert.deepEqual(stored(), previous);
+    action("close");
+  }
+  assert.equal(errors, 4);
+  delete backup.statuses;
+  await restore(backup);
+  assert.equal(find(".status-badge").textContent, "Backlog");
+});
