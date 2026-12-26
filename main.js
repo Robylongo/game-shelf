@@ -495,7 +495,8 @@ document.addEventListener("click", (e) => {
       break;
     case "theme": {
       const scheme = arg === "system" ? "" : arg;
-      document.documentElement.style.colorScheme = scheme;
+      if (scheme) document.documentElement.dataset.theme = scheme;
+      else delete document.documentElement.dataset.theme;
       if (scheme) localStorage.setItem("game-shelf-theme", scheme);
       else localStorage.removeItem("game-shelf-theme");
       for (const button of modal.querySelectorAll(".appearance button")) {
@@ -513,7 +514,7 @@ document.addEventListener("click", (e) => {
           ${["system", "light", "dark"]
             .map(
               (mode) =>
-                `<button data-action="theme:${mode}" aria-pressed="${mode === (document.documentElement.style.colorScheme || "system")}">${mode[0].toUpperCase() + mode.slice(1)}</button>`,
+                `<button data-action="theme:${mode}" aria-pressed="${mode === (document.documentElement.dataset.theme || "system")}">${mode[0].toUpperCase() + mode.slice(1)}</button>`,
             )
             .join("")}
         </fieldset>` +

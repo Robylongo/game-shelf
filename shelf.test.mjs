@@ -79,9 +79,14 @@ test("search, collect, sort and remove games without changing the original sampl
 });
 
 test("settings switch themes, restore on reload and preserve the library", () => {
+  document.querySelector('[data-action="new"]').click();
+  document.querySelector("#name").value = "Saved collection";
+  document.querySelector('[data-action="make"]').click();
+  document.querySelector('[data-action="nav:-1"]').click();
   document.querySelector('[data-action="select"]').click();
   document.querySelector(".card").click();
   const library = localStorage.getItem("game-shelf-v1");
+  assert.ok(library);
   const click = (action) =>
     document.querySelector(`[data-action="${action}"]`).click();
   click("settings");
@@ -93,7 +98,7 @@ test("settings switch themes, restore on reload and preserve the library", () =>
       "theme:" + mode,
     );
     const expected = mode === "system" ? "" : mode;
-    assert.equal(document.documentElement.style.colorScheme, expected);
+    assert.equal(document.documentElement.dataset.theme, expected || undefined);
     assert.equal(localStorage.getItem("game-shelf-theme"), expected || null);
     const reload = new JSDOM(readFileSync("docs/index.html", "utf8"), {
       url: "https://example.org/game-shelf/",
@@ -103,8 +108,8 @@ test("settings switch themes, restore on reload and preserve the library", () =>
       },
     });
     assert.equal(
-      reload.window.document.documentElement.style.colorScheme,
-      expected,
+      reload.window.document.documentElement.dataset.theme,
+      expected || undefined,
     );
   }
   assert.equal(localStorage.getItem("game-shelf-v1"), library);

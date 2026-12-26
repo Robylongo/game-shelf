@@ -7,7 +7,7 @@
       // Apply the saved preference before the first paint.
       const preference = localStorage.getItem("game-shelf-theme");
       if (preference === "light" || preference === "dark") {
-        document.documentElement.style.colorScheme = preference;
+        document.documentElement.dataset.theme = preference;
       }
     </script>
     <title>GameShelf · My backlog</title>
