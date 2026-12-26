@@ -1,8 +1,8 @@
-import { test } from "node:test";
+import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
-test("search, collect, sort and remove games without changing the original sample IDs", async () => {
+beforeEach(async (t) => {
   const html = readFileSync("docs/index.html", "utf8");
   const { window } = new JSDOM(html, {
     url: "https://example.org/game-shelf/",
@@ -28,7 +28,14 @@ test("search, collect, sort and remove games without changing the original sampl
   globalThis.fetch = async () => ({
     json: async () => JSON.parse(readFileSync("docs/games.json")),
   });
-  await import("./docs/" + html.match(/src="\.\/(assets\/[^"]+\.js)"/)[1]);
+  await import(
+    "./docs/" +
+      html.match(/src="\.\/(assets\/[^"]+\.js)"/)[1] +
+      "?test=" +
+      encodeURIComponent(t.name)
+  );
+});
+test("search, collect, sort and remove games without changing the original sample IDs", async () => {
   const $ = (s) => document.querySelector(s),
     click = (a) => $('[data-action="' + a + '"]').click();
   assert.equal(document.querySelectorAll(".card").length, 12);
@@ -69,4 +76,38 @@ test("search, collect, sort and remove games without changing the original sampl
     JSON.parse(localStorage.getItem("game-shelf-v1")).games.length,
     1,
   );
+});
+
+test("settings switch themes, restore on reload and preserve the library", () => {
+  document.querySelector('[data-action="select"]').click();
+  document.querySelector(".card").click();
+  const library = localStorage.getItem("game-shelf-v1");
+  const click = (action) =>
+    document.querySelector(`[data-action="${action}"]`).click();
+  click("settings");
+  for (const mode of ["dark", "light", "system"]) {
+    click("theme:" + mode);
+    assert.equal(
+      document.querySelector('.appearance [aria-pressed="true"]').dataset
+        .action,
+      "theme:" + mode,
+    );
+    const expected = mode === "system" ? "" : mode;
+    assert.equal(document.documentElement.style.colorScheme, expected);
+    assert.equal(localStorage.getItem("game-shelf-theme"), expected || null);
+    const reload = new JSDOM(readFileSync("docs/index.html", "utf8"), {
+      url: "https://example.org/game-shelf/",
+      runScripts: "dangerously",
+      beforeParse(win) {
+        if (expected) win.localStorage.setItem("game-shelf-theme", expected);
+      },
+    });
+    assert.equal(
+      reload.window.document.documentElement.style.colorScheme,
+      expected,
+    );
+  }
+  assert.equal(localStorage.getItem("game-shelf-v1"), library);
+  click("close");
+  assert.ok(document.querySelector(".card.chosen"));
 });

@@ -2,13 +2,15 @@
   box-sizing: border-box;
 }
 :root {
+  color-scheme: light dark;
+  --surface: light-dark(white, #20212e);
   font:
     15px "Manrope Variable",
     sans-serif;
-  color: #191b29;
-  --purple: #6547df;
-  --line: #e5e6ee;
-  --muted: #6c7085;
+  color: light-dark(#191b29, #f2f2fb);
+  --purple: light-dark(#6547df, #baabff);
+  --line: light-dark(#e5e6ee, #393a4c);
+  --muted: light-dark(#6c7085, #b5b8ce);
 }
 body,
 h1,
@@ -18,7 +20,7 @@ p {
   margin: 0;
 }
 body {
-  background: #fafafd;
+  background: light-dark(#fafafd, #14151e);
 }
 button,
 input,
@@ -30,7 +32,7 @@ button,
 .sort,
 .toggle {
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -45,7 +47,7 @@ button,
 button:hover,
 a:hover {
   color: var(--purple);
-  background: #f1effe;
+  background: light-dark(#f1effe, #35314f);
 }
 svg {
   width: 18px;
@@ -57,7 +59,7 @@ aside {
   position: fixed;
   inset: 0 auto 0 0;
   width: 242px;
-  background: white;
+  background: var(--surface);
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -77,7 +79,7 @@ aside strong {
 strong b {
   display: grid;
   place-items: center;
-  background: var(--purple);
+  background: light-dark(#6547df, #7052df);
   color: white;
   border-radius: 12px;
   width: 39px;
@@ -93,7 +95,7 @@ label {
   justify-content: space-between;
   align-items: center;
   letter-spacing: 1.35px;
-  color: #81859a;
+  color: light-dark(#81859a, #afb2cb);
   text-transform: uppercase;
   font-size: 11px;
   font-weight: 800;
@@ -110,7 +112,7 @@ aside button,
   width: 100%;
   justify-content: flex-start;
   height: 45px;
-  color: #51556b;
+  color: light-dark(#51556b, #d4d5e6);
   gap: 12px;
 }
 aside span,
@@ -122,11 +124,11 @@ aside span,
 small {
   margin-left: auto;
   font-size: 12px;
-  color: #85889a;
+  color: light-dark(#85889a, #b8bbd2);
 }
 .active {
   color: var(--purple);
-  background: #eeeafd;
+  background: light-dark(#eeeafd, #39315e);
   font-weight: 800;
 }
 .active small {
@@ -134,15 +136,15 @@ small {
 }
 nav button:nth-of-type(3n + 2) svg {
   color: #5184ef;
-  fill: #deebff;
+  fill: light-dark(#deebff, #284466);
 }
 nav button:nth-of-type(3n + 3) svg {
   color: #ec9745;
-  fill: #ffead2;
+  fill: light-dark(#ffead2, #533820);
 }
 nav button:nth-of-type(3n + 4) svg {
   color: #13a98b;
-  fill: #d6f6ec;
+  fill: light-dark(#d6f6ec, #13483f);
 }
 .new,
 .settings {
@@ -173,7 +175,7 @@ a {
 }
 header {
   height: 90px;
-  background: white;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
   justify-content: space-between;
   padding: 0 4.5%;
@@ -181,14 +183,14 @@ header {
 }
 .search {
   width: min(540px, 65%);
-  background: #f6f6fa;
-  border: 1px solid #ebebf1;
+  background: light-dark(#f6f6fa, #171822);
+  border: 1px solid light-dark(#ebebf1, #414355);
   height: 45px;
   padding: 0 14px;
   gap: 10px;
   border-radius: 11px;
   position: relative;
-  color: #82869b;
+  color: light-dark(#82869b, #b6b9cd);
 }
 input {
   min-width: 0;
@@ -197,7 +199,7 @@ input {
   background: transparent;
   outline: none;
   font-size: 14px;
-  color: #191b29;
+  color: light-dark(#191b29, #f2f2fb);
 }
 .search:focus-within,
 dialog input:focus {
@@ -206,11 +208,11 @@ dialog input:focus {
 kbd {
   border: 1px solid var(--line);
   border-radius: 5px;
-  background: white;
+  background: var(--surface);
   padding: 2px 7px;
 }
 .primary {
-  background: var(--purple);
+  background: light-dark(#6547df, #7052df);
   color: white;
   height: 44px;
   padding: 0 19px;
@@ -254,7 +256,7 @@ p {
 em {
   font-style: normal;
   margin: 0 3px;
-  color: #9496a7;
+  color: light-dark(#9496a7, #a4a8bf);
 }
 .tools {
   margin: 29px 0 21px;
@@ -298,7 +300,7 @@ select {
   border-radius: 7px;
 }
 .on {
-  background: #eeeafd;
+  background: light-dark(#eeeafd, #39315e);
   color: var(--purple);
 }
 .games {
@@ -365,8 +367,8 @@ h3 {
 .meta b {
   font-size: 12px;
   font-weight: 850;
-  background: #dff5e9;
-  color: #14734c;
+  background: light-dark(#dff5e9, #163f34);
+  color: light-dark(#14734c, #83e6bb);
   padding: 3px 7px;
   border-radius: 6px;
   margin-right: 4px;
@@ -394,7 +396,7 @@ h3 {
   position: absolute;
   left: 10px;
   top: 10px;
-  background: white;
+  background: var(--surface);
   width: 24px;
   height: 24px;
   border: 2px solid var(--purple);
@@ -407,7 +409,7 @@ h3 {
 section,
 dialog {
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   border-radius: 16px;
   box-shadow: 0 12px 50px #1e184324;
   padding: 12px;
@@ -487,7 +489,7 @@ a {
   flex-wrap: wrap;
 }
 .danger {
-  color: #be344f;
+  color: light-dark(#be344f, #ff94a6);
 }
 footer {
   text-align: center;
@@ -602,4 +604,29 @@ footer button.bare {
   .stats {
     font-size: 13px;
   }
+}
+
+input::placeholder {
+  color: var(--muted);
+}
+.appearance {
+  border: 0;
+  padding: 0;
+  margin: 20px 0;
+  display: flex;
+  gap: 8px;
+}
+.appearance legend {
+  font-weight: 750;
+  margin-bottom: 8px;
+}
+.appearance button {
+  flex: 1;
+  margin: 0;
+  padding: 0 8px;
+}
+.appearance [aria-pressed="true"] {
+  color: var(--purple);
+  border-color: currentColor;
+  background: light-dark(#eeeafd, #39315e);
 }

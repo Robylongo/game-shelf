@@ -493,10 +493,31 @@ document.addEventListener("click", (e) => {
         save("Samples cleared");
       }
       break;
+    case "theme": {
+      const scheme = arg === "system" ? "" : arg;
+      document.documentElement.style.colorScheme = scheme;
+      if (scheme) localStorage.setItem("game-shelf-theme", scheme);
+      else localStorage.removeItem("game-shelf-theme");
+      for (const button of modal.querySelectorAll(".appearance button")) {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.action === action),
+        );
+      }
+      break;
+    }
     case "settings":
       show(
         "Settings",
-        "<p>Your library is saved in this browser. Export a backup before clearing site data or switching devices.</p>" +
+        `<fieldset class="appearance"><legend>Appearance</legend>
+          ${["system", "light", "dark"]
+            .map(
+              (mode) =>
+                `<button data-action="theme:${mode}" aria-pressed="${mode === (document.documentElement.style.colorScheme || "system")}">${mode[0].toUpperCase() + mode.slice(1)}</button>`,
+            )
+            .join("")}
+        </fieldset>` +
+          "<p>Your library is saved in this browser. Export a backup before clearing site data or switching devices.</p>" +
           btn("export", icon("download") + "Export backup") +
           btn("import", icon("upload") + "Import backup") +
           '<input type="file" hidden accept=".json"><p>Times are community estimates from HowLongToBeat. Scores are Metacritic snapshots via Steam. A dash means data is unavailable.</p>' +
